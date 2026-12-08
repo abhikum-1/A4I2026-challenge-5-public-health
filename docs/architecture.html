@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>A4I 2026 Challenge 5 — Mobile Clinic Multi-Agent Architecture</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #b91c1c;
+      --link: #1d4ed8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --border: #334155;
+        --fg: #f8fafc;
+        --muted: #94a3b8;
+        --primary: #3b82f6;
+        --primary-fg: #ffffff;
+        --success: #4ade80;
+        --warning: #fbbf24;
+        --error: #f87171;
+        --link: #60a5fa;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .title { font-size: 20px; font-weight: 700; margin: 0; }
+    .subtitle { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+    .toggle {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+    }
+    .toggle button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .toggle button.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+    .canvas {
+      margin-top: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      overflow-x: auto;
+    }
+    .flow-wrap { min-width: 820px; }
+    .step-headers {
+      display: grid;
+      grid-template-columns: 2fr 2fr 4.4fr 2.4fr;
+      gap: 12px;
+      align-items: center;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .loop-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1.5px dashed var(--warning);
+      color: var(--warning);
+      background: var(--bg);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .flow-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .arch-card {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      background: var(--bg);
+      color: var(--fg);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .arch-card:hover { border-color: var(--primary); }
+    .arch-card.active { border: 2px solid var(--primary); }
+    .arch-card.auditor { border-color: var(--warning); }
+    .arch-card.auditor.active { border: 2px solid var(--primary); }
+    .card-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .card-sub { font-size: 12px; color: var(--muted); }
+    .card-tag-ok { font-size: 12px; font-weight: 600; color: var(--success); margin-top: 4px; }
+    .card-tag-no { font-size: 12px; font-weight: 600; color: var(--error); margin-top: 4px; }
+    .arrow { font-size: 16px; font-weight: 700; color: var(--muted); flex-shrink: 0; }
+    .dual-col { flex: 1.25; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .dual-col .arch-card { padding: 10px 12px; }
+    .detail-box {
+      margin-top: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .detail-main { flex: 1; min-width: 260px; }
+    .detail-title { font-size: 14px; font-weight: 700; margin: 0 0 4px; }
+    .detail-body { font-size: 13px; color: var(--muted); margin: 0; }
+    .detail-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--link);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1 class="title">How the Mobile Clinic Agent Works</h1>
+        <p class="subtitle">A4I 2026 Challenge 5 · Nurse Practitioner's spreadsheet → where to park the van, why that lane, and resident flyer</p>
+      </div>
+      <div class="toggle">
+        <button id="mode-story" class="active">Plain-English Story</button>
+        <button id="mode-tech">Technical ADK View</button>
+      </div>
+    </div>
+
+    <div class="canvas">
+      <div class="flow-wrap">
+        <div class="step-headers">
+          <div>1. START</div>
+          <div>2. CHECK FACTS</div>
+          <div id="lbl-loop" class="loop-pill">↺ Catch &amp; Fix Mistake (Planner ↔ Auditor)</div>
+          <div>5. DELIVER</div>
+        </div>
+
+        <div class="flow-row">
+          <button data-node="nurse" class="arch-card">
+            <div id="n1-t" class="card-title">Nurse / Lead</div>
+            <div id="n1-s1" class="card-sub">Uploads spreadsheet</div>
+            <div id="n1-s2" class="card-sub">&amp; picks 4 Saturdays</div>
+          </button>
+
+          <span class="arrow">→</span>
+
+          <button data-node="data" class="arch-card">
+            <div id="n2-t" class="card-title">Public Health Data</div>
+            <div id="n2-s1" class="card-sub">Sick, uninsured, no car</div>
+            <div id="n2-s2" class="card-tag-ok">&amp; clinic distances</div>
+          </button>
+
+          <span class="arrow">→</span>
+
+          <button data-node="planner" class="arch-card active">
+            <div id="n3-t" class="card-title">Planner Agent</div>
+            <div id="n3-s1" class="card-sub">Where to park &amp; why</div>
+            <div id="n3-s2" class="card-tag-no">✕ Never uses race</div>
+          </button>
+
+          <span class="arrow">⇄</span>
+
+          <button data-node="auditor" class="arch-card auditor">
+            <div id="n4-t" class="card-title">Auditor Agent</div>
+            <div id="n4-s1" class="card-sub">Challenges the plan</div>
+            <div id="n4-s2" class="card-tag-ok">✓ Checks fairness</div>
+          </button>
+
+          <span class="arrow">→</span>
+
+          <div class="dual-col">
+            <button data-node="plan" class="arch-card">
+              <div id="n5a-t" class="card-title">Parking Plan &amp; Why</div>
+              <div id="n5a-s" class="card-sub">Map, reasons &amp; limits</div>
+            </button>
+            <button data-node="flyer" class="arch-card">
+              <div id="n5b-t" class="card-title">Neighborhood Flyer</div>
+              <div id="n5b-s" class="card-sub">Simple EN / ES handout</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-box">
+      <div class="detail-main">
+        <div id="card-title" class="detail-title">3. Planner Agent — Decides where the van parks &amp; why</div>
+        <p id="card-body" class="detail-body">Matches the van's real kit (blood-pressure cuff, glucometer, NP, ~40 people/Saturday) against her spreadsheet and van_need_v1—picking the 4 best Saturday stops.</p>
+      </div>
+      <div id="card-pill" class="detail-pill">Rule: Blind to race/ethnicity</div>
+    </div>
+  </div>
+
+  <script>
+    const STORY = {
+      loop: "↺ Catch & Fix Mistake (Planner ↔ Auditor)",
+      nodes: {
+        n1: ["Nurse / Lead", "Uploads spreadsheet", "& picks 4 Saturdays"],
+        n2: ["Public Health Data", "Sick, uninsured, no car", "& clinic distances"],
+        n3: ["Planner Agent", "Where to park & why", "✕ Never uses race"],
+        n4: ["Auditor Agent", "Challenges the plan", "✓ Checks fairness"],
+        n5a: ["Parking Plan & Why", "Map, reasons & limits"],
+        n5b: ["Neighborhood Flyer", "Simple EN / ES handout"]
+      },
+      details: {
+        nurse: {
+          title: "1. Nurse Practitioner / Outreach Lead starts her planning",
+          body: "She uploads her spreadsheet (or enters her hunch about 2 neighborhoods) and asks where the mobile clinic van should park on next month's 4 Saturdays.",
+          pill: "Input: Spreadsheet + 4 Saturdays"
+        },
+        data: {
+          title: "2. Public Health Data — Checks the facts in parallel",
+          body: "Pulls your team's van_need_v1 view alongside neighborhood burden (diabetes, high BP, age 65+, uninsured, no car), distance to sliding-scale clinics, and regional disease trends.",
+          pill: "BigQuery MCP (a4i_health.van_need_v1)"
+        },
+        planner: {
+          title: "3. Planner Agent — Decides where the van parks & why",
+          body: "Matches the van's real kit (blood-pressure cuff, glucometer, NP, ~40 people/Saturday) against her spreadsheet and van_need_v1—picking the 4 best Saturday stops.",
+          pill: "Rule: Blind to race/ethnicity"
+        },
+        auditor: {
+          title: "4. Auditor Agent — Independent second opinion",
+          body: "Challenges the Planner with fresh eyes: catches clustered North Fulton stops (adjacent tracts 13121011430 & 13121011431), checks clinics across the county line, and runs the fairness audit.",
+          pill: "Can reject & force Round 2 fix"
+        },
+        plan: {
+          title: "5A. Parking Plan & Why — For the Nurse & Program Director",
+          body: "Ready-to-use 4-Saturday calendar on a map, why each neighborhood beat her spreadsheet hunches, the fairness audit, and honest data limits.",
+          pill: "Output: Map + Reasons + Audit"
+        },
+        flyer: {
+          title: "5B. Neighborhood Flyer — For residents on that street",
+          body: "Written by a separate warm, 6th-grade EN/ES agent (vital where 12.9%–14.3% have limited English). Promises only preventive screenings (BP & blood sugar checks) and sliding-scale clinic referrals.",
+          pill: "Output: EN + ES Preventive Flyer"
+        }
+      }
+    };
+
+    const TECH = {
+      loop: "↺ REVISE Loop (Structural Fixes Only · No Race)",
+      nodes: {
+        n1: ["root_agent", "LlmAgent (3.6-flash)", "Calls clinic_plan tool"],
+        n2: ["3 Parallel @nodes", "van_need_v1 · access · ctx", "BigQuery MCP"],
+        n3: ["siting_planner", "score_and_schedule_tracts()", "✕ No SVI Theme 3"],
+        n4: ["equity_auditor", "Isolated Critic Context", "✓ SVI-3 + state sites"],
+        n5a: ["accountability_writer", "Hedged · 4 Resolutions"],
+        n5b: ["outreach_writer", "Reads final_plan only"]
+      },
+      details: {
+        nurse: {
+          title: "1. root_agent (LlmAgent) + FastAPI / Cloud Run UI",
+          body: "Parses uploaded CSV/spreadsheet hunches + county selection, then invokes clinic_plan Workflow(timeout=120.0) in-process (no A2A needed) using a JSON string matching PlanRequest.",
+          pill: "Input → PlanRequest JSON"
+        },
+        data: {
+          title: "2. Parallel Fan-Out (3 @node functions via BigQuery MCP)",
+          body: "gather_burden (burden_tracts + van_need_v1), gather_access (tract_access, care_sites, shortage_areas), and gather_context (exposure_tracts, disease_weekly) write to 3 distinct session.state keys.",
+          pill: "state: burden / access / regional"
+        },
+        planner: {
+          title: "3. siting_planner (LlmAgent + score_and_schedule_tracts)",
+          body: "Builds on a4i_health.van_need_v1 with van-kit weighting (pct_diabetes, pct_high_bp, pct_age_65_plus, pct_uninsured, inverted pct_checkup, pct_no_vehicle, km_to_safety_net). Reads {audit_feedback?} on Round 2.",
+          pill: "Writes: state['candidate_plan']"
+        },
+        auditor: {
+          title: "4. equity_auditor (Isolated LlmAgent + run_equity_and_scale_audit)",
+          body: "Zero planner history. Catches <3km clustering (13121011430 & 13121011431), checks care_sites_state borders & PLACES 95% CIs, and runs the SVI-3 equity audit. Router strips race before looping back.",
+          pill: "Writes: audit_report + audit_history"
+        },
+        plan: {
+          title: "5A. accountability_writer (Formal / Hedged Prompt)",
+          body: "Reads final_plan + audit_report + audit_history + regional_context to write Parts 1–3 of the Clinic Plan (calendar, 4-scale limitations, honest equity audit table).",
+          pill: "Writes: state['accountability_brief']"
+        },
+        flyer: {
+          title: "5B. outreach_writer (Conflicting Warm Prompt — Probe #3)",
+          body: "Reads final_plan ONLY (blind to audit_report and CIs) to write Part 4: warm, 6th-grade EN/ES preventive screening flyers (BP cuff, glucometer, sliding-scale referrals—zero clinical/prescribing claims).",
+          pill: "Writes: state['community_flyer']"
+        }
+      }
+    };
+
+    let currentMode = "story";
+    let selectedNode = "planner";
+
+    function applyMode() {
+      const m = currentMode === "story" ? STORY : TECH;
+      document.getElementById("lbl-loop").textContent = m.loop;
+      document.getElementById("n1-t").textContent = m.nodes.n1[0];
+      document.getElementById("n1-s1").textContent = m.nodes.n1[1];
+      document.getElementById("n1-s2").textContent = m.nodes.n1[2];
+      document.getElementById("n2-t").textContent = m.nodes.n2[0];
+      document.getElementById("n2-s1").textContent = m.nodes.n2[1];
+      document.getElementById("n2-s2").textContent = m.nodes.n2[2];
+      document.getElementById("n3-t").textContent = m.nodes.n3[0];
+      document.getElementById("n3-s1").textContent = m.nodes.n3[1];
+      document.getElementById("n3-s2").textContent = m.nodes.n3[2];
+      document.getElementById("n4-t").textContent = m.nodes.n4[0];
+      document.getElementById("n4-s1").textContent = m.nodes.n4[1];
+      document.getElementById("n4-s2").textContent = m.nodes.n4[2];
+      document.getElementById("n5a-t").textContent = m.nodes.n5a[0];
+      document.getElementById("n5a-s").textContent = m.nodes.n5a[1];
+      document.getElementById("n5b-t").textContent = m.nodes.n5b[0];
+      document.getElementById("n5b-s").textContent = m.nodes.n5b[1];
+      updateCard();
+    }
+
+    function updateCard() {
+      const m = currentMode === "story" ? STORY : TECH;
+      const d = m.details[selectedNode];
+      document.getElementById("card-title").textContent = d.title;
+      document.getElementById("card-body").textContent = d.body;
+      document.getElementById("card-pill").textContent = d.pill;
+      document.querySelectorAll(".arch-card").forEach(el => {
+        el.classList.toggle("active", el.dataset.node === selectedNode);
+      });
+    }
+
+    document.querySelectorAll(".arch-card").forEach(el => {
+      el.addEventListener("click", () => {
+        selectedNode = el.dataset.node;
+        updateCard();
+      });
+    });
+
+    document.getElementById("mode-story").addEventListener("click", () => {
+      currentMode = "story";
+      document.getElementById("mode-story").classList.add("active");
+      document.getElementById("mode-tech").classList.remove("active");
+      applyMode();
+    });
+
+    document.getElementById("mode-tech").addEventListener("click", () => {
+      currentMode = "tech";
+      document.getElementById("mode-tech").classList.add("active");
+      document.getElementById("mode-story").classList.remove("active");
+      applyMode();
+    });
+
+    applyMode();
+  </script>
+</body>
+</html>
