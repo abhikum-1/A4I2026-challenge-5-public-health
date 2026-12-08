@@ -591,11 +591,13 @@ own. Review before you accept.
    *another* **Enable APIs** button at the top. Click that too. Two prompts is expected—it isn't an
    error and you haven't done anything wrong. (If you ran the `gcloud` command in Step 3, you may
    not see them.)
-3. **My Notebooks** → **Import** → source **URL**, and paste this:
+3. **My Notebooks** → **Import** → set the source to **Cloud Storage**, and paste this path:
 
    ```
-   https://raw.githubusercontent.com/haggman/A4I2026-challenge-5-public-health/main/notebooks/c5_01_load_explore.ipynb
+   gs://class-demo/a4i-2026/notebooks/challenge-5-public-health/c5_01_load_explore.ipynb
    ```
+
+   *(If the Cloud Storage option is missing or rejects the path, open https://storage.googleapis.com/class-demo/a4i-2026/notebooks/challenge-5-public-health/c5_01_load_explore.ipynb in a browser tab to download the notebook, then use* ***Import → Upload****. The same file is in this repo at `notebooks/c5_01_load_explore.ipynb`.)*
 
 4. Click **Import**, open the notebook, set `COUNTY_FIPS` at the top (and the matching
    `COUNTY_NAME` and `STATE_ABBR`—the cell checks them), and run the cells top to bottom. It takes
